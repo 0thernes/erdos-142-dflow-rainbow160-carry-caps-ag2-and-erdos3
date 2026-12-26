@@ -1,0 +1,222 @@
+\documentclass[11pt,reqno]{amsart}
+
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,array,microtype}
+\usepackage[hidelinks]{hyperref}
+\emergencystretch=2em
+\newcommand{\code}[1]{\texttt{#1}}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\AG}{\mathrm{AG}}
+
+\title[All-$k$ D-Flow, Rainbow \#160, Carry Firewalls, $\AG(2,7)$, and Erd\H{o}s \#3]{%
+Universal All-$k$ D-Flow Duality, Sharp Erd\H{o}s \#160 Rainbow Transfers, Signed-Carry Parity Firewalls, Pure-Kernel $r_5(\F_7^2)=22$, and Quantitative Erd\H{o}s \#3 Bridges in Zero-Mathlib Lean~4}
+
+\author{Alexander Stephen Donahue}
+\address{Independent Researcher, Spokane, Washington, USA}
+\email{0\_0@0thernes.art}
+\urladdr{https://orcid.org/0009-0006-8168-9648}
+\date{December 26, 2026}
+
+\subjclass[2020]{Primary 11B25; Secondary 05B25, 05D10, 68V20}
+\keywords{Erd\H{o}s Problem 142, Erd\H{o}s Problem 3, Erd\H{o}s Problem 160, D-Flow duality, Karp potential duality, affine geometry $\AG(2,7)$, signed-carry transducers, Lean~4}
+
+\begin{document}
+
+\begin{abstract}
+We present a self-contained, zero-Mathlib Lean~4.36.0 formalization (\texttt{autoImplicit = false}, \texttt{warningAsError = true}, zero \texttt{sorry}, zero \texttt{native\_decide}, zero custom axioms) unifying five structural themes around Erd\H{o}s Problems~\#142, \#3, and~\#160.
+First, we establish the universal all-$k$ D-Flow periodic-vs-interval sandwich $\beta_k(D_N)\le r_k(N)/N < 2\beta_k(D_N)$, universal Karp rational potential duality on $(k-1)D$-bit shift graphs, the all-$k$ orbit-direction sparsity gate, and ten exact primal--dual values $\beta_3(1..5)\in\{2/3,2/3,1/2,4/9,4/9\}$, $\beta_4(1..3)\in\{3/4,2/3,2/3\}$, and $\beta_5(1..2)\in\{4/5,4/5\}$.
+Second, we prove exact Van der Waerden / chromatic duality and sharp all-$k$ $(k,3)$-rainbow transfer inequalities for Erd\H{o}s Problem~\#160, including pair-packing $2N \le c\,r_4(N)$, color-class D-Flow safety up to step $N/4$, the sharp $2/3$-prefix $3$-AP-free bridge, full-interval reflection cover, and factor-$1$ cyclic transfer.
+Third, we formalize the exact signed-carry transducer biconditional ($c_i\in\{-1,0,+1\}$) for base-$B$ arithmetic progressions, prove complete carry-contamination of all size-$3$ base-$4$ rectangular digit sets, introduce universal even-base $2$-phase parity firewalls (yielding $8^n$ in base~$6$ vs.\ $4^n$ rectangular no-carry, and $24^n$ in base~$14$), prove a $K$-state transfer-matrix Perron lower bound, and exhibit a $5$-element $4$-word-rectangle-free set containing a base-$4$ $3$-AP.
+Fourth, we prove for every prime $p\ge 5$ the exact equivalence between $(p-2)$-AP-free sets and $(k,p-3)$-arcs in $\AG(2,p)$, the point-pencil ceiling $r_{p-2}(\F_p^2)\le p^2-3p-3$, exact $r_3(\F_5^2)=6$, and a complete pure-kernel elementary proof of $r_5(\F_7^2)=22$ using affine double counting with zero external search.
+Fifth, we formalize exact rational discrete Abel summation, prove the sharp logarithmic separation between divergent $\Theta(N/\log N)$ reciprocal sums and uniformly summable $O(N/(\log N (\log\log N)^2))$ rates, and connect Pillar~1 directly to Erd\H{o}s Problem~\#3 via a conditional D-Flow summability transfer.
+Erd\H{o}s Problems~\#142, \#3, and~\#160 remain open worldwide.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction and Verification Boundaries}
+
+For integers $k \ge 3$ and $N \ge 1$, let $r_k(N)$ denote the maximum cardinality of a subset $A \subseteq \{0, 1, \dots, N-1\}$ containing no nontrivial $k$-term arithmetic progression ($k$-AP).
+Erd\H{o}s Problem~\#142 asks for an asymptotic formula for $r_k(N)$~\cite{BloomErdos142}, while Erd\H{o}s Problem~\#3 asks whether every subset $A \subseteq \N^+$ with $\sum_{n \in A} 1/n = \infty$ contains arbitrarily long arithmetic progressions, and Erd\H{o}s Problem~\#160 asks for the minimum number of colors $h(N)$ needed to color $\{1,\dots,N\}$ so every $4$-AP receives at least three distinct colors.
+All three conjectures remain \emph{open worldwide}.
+
+This paper accompanies the zero-Mathlib Lean~4.36.0 repository
+\begin{center}
+\small\url{https://github.com/0thernes/erdos-142-dflow-rainbow160-carry-caps-ag2-and-erdos3}
+\end{center}
+which provides kernel-verified proofs across five interconnected pillars. Every Lean theorem is re-checked independently by \code{leanchecker --fresh}, audited via \code{VerifyAxioms.lean} strictly within \code{[propext, Classical.choice, Quot.sound]} (zero \code{sorry}, zero \code{admit}, zero \code{native\_decide}, zero custom axioms), and cross-checked by an AST-audited zero-float exact-rational Python oracle (\code{scripts/\allowbreak verify\_\allowbreak wave9\_\allowbreak suite.py}).
+
+\section{Pillar 1: Universal All-$k$ D-Flow Equivalence and Karp Potential Duality}
+
+\begin{definition}[Periodic $(k,D)$-Safety and Maximum Periodic Density]
+A periodic binary word $W : \N \to \{0,1\}$ of period $P \ge 1$ with Hamming weight $w(W) = \sum_{t=0}^{P-1} W(t)$ is \emph{$(k,D)$-safe} if for every $t \ge 0$ and every step $1 \le d \le D$, at least one $j \in \{0,\dots,k-1\}$ satisfies $W(t+jd)=0$.
+Its asymptotic density is $w(W)/P$, and the supremum over all $(k,D)$-safe periodic words is $\beta_k(D)$.
+\end{definition}
+
+\begin{theorem}[Universal All-$k$ D-Flow Sandwich, \texttt{AllKDFlowDuality.lean}]\label{thm:dflow-sandwich}
+Let $k \ge 2$, $N \ge 1$, and $D \ge 1$.
+\begin{enumerate}
+\item (\texttt{all\_k\_dflow\_lower\_sandwich}) If $N - 1 \le (k-1)D$ and $r_k(N) \le R$, then every $(k,D)$-safe periodic word $W$ satisfies $N \cdot w(W) \le P \cdot R$, i.e., $\beta_k(D) \le r_k(N)/N$.
+\item (\texttt{all\_k\_dflow\_upper\_lift}) Every $k$-AP-free subset $A \subseteq \{0,\dots,N-1\}$ lifts by appending $(k-1)D$ guard zeros to a $(k,D)$-safe periodic word $W_A$ of period $N + (k-1)D$ and weight $|A|$. In particular, at $D_N = \lfloor (N-1)/(k-1) \rfloor$,
+\[
+  \beta_k(D_N) \;\le\; \frac{r_k(N)}{N} \;\le\; \left(1 + \frac{(k-1)D_N}{N}\right)\beta_k(D_N) \;<\; 2\,\beta_k(D_N).
+\]
+\end{enumerate}
+\end{theorem}
+
+\begin{theorem}[Universal Karp Potential Duality, \texttt{dflow\_potential\_dual\_upper}]
+Let $L = (k-1)D$. Suppose $V : \{0,\dots,2^L-1\} \to \Z$ satisfies, for every $(k,D)$-safe $L$-bit history $s$:
+\begin{itemize}
+\item $V(s) - V(2s \bmod 2^L) \le p$, and
+\item if appending bit $1$ to $s$ creates no $k$-AP of step $\le D$, then $q + V(s) - V((2s+1)\bmod 2^L) \le p$.
+\end{itemize}
+Then every $(k,D)$-safe periodic word $W$ of arbitrary period $P \ge 1$ satisfies $q \cdot w(W) \le p \cdot P$.
+\end{theorem}
+
+By encoding balanced binary-decision trees for $V$ and verifying all $2^{(k-1)D}$ states inside the Lean kernel without \texttt{native\_decide}, we certify ten exact primal--dual crowns (Table~\ref{tab:beta-crowns}) together with the universal orbit-direction sparsity gate (\texttt{all\_k\_orbit\_direction\_gate}).
+
+\begin{table}[ht]
+\centering
+\caption{Ten exact pure-kernel $\beta_k(D)$ crowns verified in \texttt{AllKDFlowDuality.lean} (all depending strictly on \texttt{[propext, Quot.sound]}).}
+\label{tab:beta-crowns}
+\begin{tabular}{cccccl}
+\toprule
+$k$ & $D$ & State space $2^{(k-1)D}$ & Exact $\beta_k(D)$ & Period $P$ & Primal periodic witness \\
+\midrule
+$3$ & $1$ & $4$    & $2/3$ & $3$  & \texttt{101} \\
+$3$ & $2$ & $16$   & $2/3$ & $6$  & \texttt{110110} \\
+$3$ & $3$ & $64$   & $1/2$ & $4$  & \texttt{1100} \\
+$3$ & $4$ & $256$  & $4/9$ & $9$  & \texttt{110110000} \\
+$3$ & $5$ & $1024$ & $4/9$ & $9$  & \texttt{110110000} \\
+$4$ & $1$ & $8$    & $3/4$ & $4$  & \texttt{1011} \\
+$4$ & $2$ & $64$   & $2/3$ & $6$  & \texttt{110110} \\
+$4$ & $3$ & $512$  & $2/3$ & $12$ & \texttt{111001110110} \\
+$5$ & $1$ & $16$   & $4/5$ & $5$  & \texttt{10111} \\
+$5$ & $2$ & $256$  & $4/5$ & $5$  & \texttt{11011} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Pillar 2: Chromatic Duality and Sharp Erd\H{o}s \#160 Transfers}
+
+Let a $c$-coloring $\chi : \{0,\dots,N-1\} \to \{0,\dots,c-1\}$ be \emph{$(k,3)$-rainbow} if every nontrivial $k$-AP in $\{0,\dots,N-1\}$ receives at least three distinct colors ($k=4$ is Erd\H{o}s Problem~\#160).
+
+\begin{theorem}[Sharp Erd\H{o}s \#160 Transfer Bridges, \texttt{ChromaticAndRainbow160.lean}]
+Let $\chi$ be any $(k,3)$-rainbow $c$-coloring of $\{0,\dots,N-1\}$.
+\begin{enumerate}
+\item (\texttt{erdos160\_pair\_packing\_sharp}) If $c \ge 2$ and $r_k(N) \le R$, then every pair union $C_i \cup C_j$ is $k$-AP-free, and double-counting ordered pairs $(i,j)$ with $i \neq j$ proves $2N \le c R$.
+\item (\texttt{erdos160\_color\_class\_dflow\_safe}) For $k=4$, every color class $C_i$ has no $3$-AP of step $1 \le d \le \lfloor N/4 \rfloor$, because every such $3$-AP extends either forward or backward to a $4$-AP inside $\{0,\dots,N-1\}$.
+\item (\texttt{erdos160\_general\_k\_prefix\_free}) For every $k \ge 4$ and $M \le N$ with $(k-1)M \le (k-2)N + 1$, every color class $C_i \cap [0, M)$ is $(k-1)$-AP-free.
+\item (\texttt{erdos160\_to\_r3\_full\_cover\_bridge}) For $k=4$ and any split $M \le N$ with $3M \le 2N+1$ and $3(N-M) \le 2N+1$, reflection symmetry forces $N \le c\,(r_3(M) + r_3(N-M))$.
+\item (\texttt{erdos160\_cyclic\_r3\_bound}) On $\Z/N\Z$, every cyclic $3$-AP extends automatically to a cyclic $4$-AP, giving the exact factor-$1$ bound $N \le c\,r_3(\Z/N\Z)$.
+\end{enumerate}
+\end{theorem}
+
+We also formalize exact Van der Waerden / chromatic inversion duality (\texttt{vdw\_chromatic\_iff}: when $W(k;c)=W$, $\chi_k(N) \le c \iff N < W$) and the universal all-$k$ pigeonhole bound $N \le c\,r_k(N)$ (\texttt{chromatic\_pigeonhole\_all\_k}).
+
+\section{Pillar 3: Signed-Carry Transducers, Parity Firewalls, and Target~\#11}
+
+For radix $B \ge 2$ and digit sequences $x,y,z : \{0,\dots,L-1\} \to \{0,\dots,B-1\}$, let $\mathrm{val}_B(x) = \sum_{i=0}^{L-1} x_i B^i$.
+
+\begin{theorem}[Signed-Carry Transducer Biconditional, \texttt{carry\_automaton\_3ap\_iff}]
+For all $B \ge 2$, $L \ge 0$, and base-$B$ digit words $x,y,z$, we have $\mathrm{val}_B(x) + \mathrm{val}_B(z) = 2\,\mathrm{val}_B(y)$ if and only if there exists a signed carry trace $c_0, \dots, c_L \in \{-1, 0, +1\}$ with $c_0 = c_L = 0$ and
+\[
+  x_i + z_i + c_i = 2y_i + B\,c_{i+1} \qquad (0 \le i < L).
+\]
+\end{theorem}
+
+\begin{remark}
+Carries for integer $3$-APs are strictly \emph{signed} ($c_i \in \{-1, 0, +1\}$), not nonnegative: e.g., $1 + 7 = 2 \cdot 4$ in base~$4$ uses $c_1 = 1$, while reversing roles in subtraction produces $c_1 = -1$. Every size-$3$ subset of $\{0,1,2,3\}$ is carry-contaminated within $3$ base-$4$ digits (\code{base4\_\allowbreak size3\_\allowbreak all\_\allowbreak carry\_\allowbreak contaminated}).
+\end{remark}
+
+\begin{theorem}[Universal Even-Base $2$-Phase Parity Firewall]
+In \code{parity\_\allowbreak firewall\_\allowbreak 2phase\_\allowbreak sound}, let $B = 2m \ge 4$ be any even radix, $S_0 \subseteq \{0,\dots,B-1\}$ any $3$-AP-free digit set, and $S_1 \subseteq \{0, 2, 4, \dots\} \cap [0, m)$ any $3$-AP-free set of even digits strictly below $m$. Then for every $n \ge 0$, the alternating language $d_{2t} \in S_0$, $d_{2t+1} \in S_1$ is completely $3$-AP-free in $\Z$.
+\end{theorem}
+
+\begin{proof}[Proof sketch]
+At every odd coordinate $i = 2t+1$, every term in $x_i + z_i + c_i = 2y_i + 2m\,c_{i+1}$ is even except possibly $c_i \in \{-1,0,+1\}$, forcing $c_i = 0$. Since $0 \le x_i, y_i, z_i < m$, we have $|x_i + z_i - 2y_i| < 2m$, forcing $c_{i+1} = 0$ as well. Hence $c_j = 0$ for all $j \le 2n$, reducing the equation to digitwise $x_i + z_i = 2y_i$ inside $S_0$ or $S_1$.
+\end{proof}
+
+Instantiating with $B=6$, $S_0=\{0,1,3,4\}$, $S_1=\{0,2\}$ (\code{base6\_\allowbreak 2phase\_\allowbreak sound}) yields $8^n$ $3$-AP-free integers in $[0, 6^{2n})$, beating every rectangular base-$6$ no-carry digit set ($|S| \le 2$, size $4^n$) by a factor of $2^n$. Instantiating with $B=14$, $S_0=\{0,1,3,4,9,10,12,13\}$, $S_1=\{0,2,6\}$ (\code{base14\_\allowbreak 2phase\_\allowbreak sound}) yields $24^n$ in $[0, 14^{2n})$.
+We also formalize the $K$-state transfer-matrix Perron sub-eigenvalue lower bound (\code{correlated\_\allowbreak cap\_\allowbreak graph\_\allowbreak lower\_\allowbreak bound}) and Target~\#11 (\code{rect\_\allowbreak free\_\allowbreak not\_\allowbreak 3ap\_\allowbreak free}): the $5$-element set $\{(0,0),(0,1),(1,1),(1,2),(2,2)\}$ contains zero $4$-word rectangles yet evaluates in base~$4$ to a set containing the $3$-AP $(0, 5, 10)$.
+
+\section{Pillar 4: Universal All-Prime $\AG(2,p)$ and Pure-Kernel $r_5(\F_7^2) = 22$}
+
+\begin{theorem}[All-Prime Arc Equivalence and Ceiling]
+In \texttt{\small AllPrimeAG2AndF7Exact22.lean}, for every prime $p \ge 5$ and every subset $A \subseteq \F_p^2$:
+\begin{enumerate}
+\item (\texttt{\small all\_prime\_p\_minus\_2\_ap\_iff\_arc}) $A$ is $(p-2)$-AP-free in $\F_p^2$ if and only if every affine line in $\AG(2,p)$ meets $A$ in at most $p-3$ points.
+\item (\texttt{\small all\_prime\_ag2\_upper}) If $A$ is $(p-2)$-AP-free, then $|A| \le 1 + (p+1)(p-4) = p^2 - 3p - 3$.
+\item (\texttt{\small r3\_F5\_sq\_exact\_6}) $r_3(\F_5^2) = 6$, achieved by the $6$-point anisotropic conic $x^2 - 2y^2 \equiv 1 \pmod 5$.
+\end{enumerate}
+\end{theorem}
+
+For $p = 7$, the point-pencil ceiling gives $r_5(\F_7^2) \le 25$. A classic result in finite affine geometry (also matching maximal $(k,4)$-arcs in $\AG(2,7)$) gives the exact value $22$. We provide a self-contained, elementary double-counting proof verified entirely inside the Lean~4.36.0 kernel from the literal definition of $5$-AP-freeness in $\F_7^2$.
+
+\begin{theorem}[Complete Pure-Kernel $r_5(\F_7^2) = 22$, \texttt{r5\_F7\_sq\_exact\_22}]\label{thm:f7-22}
+The maximum size of a $5$-AP-free subset of $\F_7^2$ is exactly $22$.
+\end{theorem}
+
+\begin{proof}[Proof outline]
+For the lower bound, the explicit $22$-point set \texttt{witF7} is verified directly to meet all $56$ lines of $\AG(2,7)$ in at most $4$ points, hence is $5$-AP-free by Theorem~5.1(1).
+
+For the upper bound, suppose $|A| \ge 23$ is $5$-AP-free. By shrinking (\texttt{shrink\_arc7\_to\_23}) we obtain a $(23,4)$-arc $K \subseteq \F_7^2$.
+\begin{enumerate}
+\item \emph{No $1$-lines:} Every $P \in K$ lies on $8$ lines whose sizes sum to $|K| + 7 = 30$, so their deficits $4 - m_i \ge 0$ sum to $32 - 30 = 2$. No line through $P$ can have size $1$ (deficit $3 > 2$). Thus every line has size $m \in \{0, 2, 3, 4\}$.
+\item \emph{Global line-spectrum equations:} Let $t_m$ be the number of lines of size $m$ among the $56$ lines of $\AG(2,7)$. Counting lines, incidences $(P, L)$, and weighted deficits $\sum_{P\in K} \sum_{L \ni P} (4 - |L\cap K|) = 2\cdot 23 = 46$ yields:
+\[
+  t_0 + t_2 + t_3 + t_4 = 56, \qquad
+  2t_2 + 3t_3 + 4t_4 = 184, \qquad
+  4t_2 + 3t_3 = 46.
+\]
+The only nonnegative integer solutions are $(t_0, t_2, t_3, t_4) \in \{(6, 1, 14, 35),\; (5, 7, 6, 38)\}$.
+\item \emph{Parallel-class kill of $(5,7)$:} In each of the $8$ parallel classes, the $7$ line sizes sum to $23$, giving $4n_0 + 2n_2 + n_3 = 28 - 23 = 5$, hence $n_2 + 2n_0 \le 2$. Summing over all $8$ parallel classes yields $t_2 + 2t_0 \le 16$, which contradicts $(t_0, t_2) = (5, 7)$ since $7 + 10 = 17 > 16$.
+\item \emph{Exterior-point kill of $(6,1)$:} For $(t_0, t_2) = (6, 1)$, let $L_2$ be the unique $2$-line. Its parallel class has $n_2 \ge 1$, so $n_0 = 0$; therefore every $0$-line meets $L_2$ in a point $Q \in L_2 \setminus K$. For any exterior point $Q \in L_2 \setminus K$, the $8$ lines through $Q$ sum to $23$, giving total deficit $32 - 23 = 9$. Since $L_2$ contributes deficit $2$ and each $0$-line through $Q$ contributes deficit $4$, at most $\lfloor (9-2)/4 \rfloor = 1$ zero-line passes through $Q$. Summing over the $|L_2 \setminus K| = 7 - 2 = 5$ exterior points on $L_2$ yields $6 = t_0 \le 5$, a contradiction. \qedhere
+\end{enumerate}
+\end{proof}
+
+\section{Pillar 5: Quantitative Erd\H{o}s \#3 $\leftrightarrow$ \#142 Bridge}
+
+Using exact rationals \texttt{QRat}, we define $H_A(N) = \sum_{n=1}^{N} \mathbf{1}_A(n)/n$ and dyadic block counts $B_m(A) = |A \cap [2^m, 2^{m+1})|$.
+
+\begin{theorem}[Abel Summation and D-Flow Transfer]
+In \code{QuantitativeErdos3Bridge.lean}:
+\begin{enumerate}
+\item (\code{discrete\_\allowbreak abel\_\allowbreak summation\_\allowbreak exact}) Exact summation by parts holds in \code{QRat} for arbitrary sequences $a_i, w_i$ and horizon $N$.
+\item (\code{single\_\allowbreak log\_\allowbreak rate\_\allowbreak summable} and \code{double\_\allowbreak log\_\allowbreak rate\_\allowbreak summable}) If every dyadic block $m \ge 1$ satisfies $m\,(\lfloor \log_2 m \rfloor + 1)^2 B_m(A) \le C \cdot 2^m$, then $H_A(2^{2^R}-1) \le 1 + 2C$ for every $R \ge 0$.
+\item (\code{log\_\allowbreak density\_\allowbreak diverges\_\allowbreak unbounded}) The explicit $\Theta(N/\log N)$ set \code{logDensitySet} obeys $H_{\text{log}}(2^{2^R}-1) \ge R/4$ for all $R \ge 0$, proving the sharp logarithmic criticality boundary.
+\item (\code{dflow\_\allowbreak summability\_\allowbreak implies\_\allowbreak erdos3}) Fix $k \ge 3$. If $(k, 2^m)$-safe periodic words satisfy $\beta_k(2^m) \le p_m / q_m$ with $m\,(\lfloor \log_2 m \rfloor + 1)^2 p_m \le C q_m$ for all $m \ge 1$, then every globally $k$-AP-free set $A \subseteq \N^+$ satisfies $H_A(2^{2^R}-1) \le 1 + 2kC$ for all $R \ge 0$.
+\end{enumerate}
+\end{theorem}
+
+\section{Independent Verification and AI Assistance Disclosure}
+
+All 45 audited theorems in \code{VerifyAxioms.lean} build cleanly under Lean~4.36.0 (\code{warningAsError = true}, \code{autoImplicit = false}), pass \code{leanchecker --fresh}, and depend strictly on a subset of \code{[propext, Classical.choice, Quot.sound]}.
+The independent Python oracle (\code{scripts/\allowbreak verify\_\allowbreak wave9\_\allowbreak suite.py --tamper-test}) contains zero floating-point constants or division operators (enforced by AST self-audit) and confirms both independent exact mathematical checks across all five pillars and live Lean kernel rejection of tampered false claims and \code{sorry} proofs.
+
+\emph{AI Assistance Disclosure:} AI coding and formalization assistants were used during proof search, Lean~4 formalization, and manuscript preparation. Every proof claim is verified independently by the Lean~4.36.0 kernel and exact-rational computational oracle.
+
+\begin{thebibliography}{9}
+\bibitem{BloomErdos142}
+T.~F.~Bloom, \emph{Erd\H{o}s Problems: Problem \#142, Problem \#3, and Problem \#160}, online database, \url{https://www.erdosproblems.com/142}.
+\bibitem{Karp1978}
+R.~M.~Karp, \emph{A characterization of the minimum cycle mean in a digraph}, Discrete Mathematics \textbf{23} (1978), no.~3, 309--311.
+\bibitem{Hirschfeld1998}
+J.~W.~P.~Hirschfeld, \emph{Projective Geometries over Finite Fields}, 2nd ed., Oxford University Press, 1998.
+\end{thebibliography}
+
+\end{document}

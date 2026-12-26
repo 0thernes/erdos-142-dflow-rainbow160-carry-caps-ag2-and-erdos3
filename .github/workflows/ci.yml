@@ -1,0 +1,44 @@
+name: Wave-9 Lean 4.36.0 & Oracle Verification CI
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install elan & Lean 4.36.0
+        run: |
+          curl -sSf https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          "$HOME/.elan/bin/elan" toolchain install "$(cat lean-toolchain)"
+
+      - name: Build zero-Mathlib Lean 4.36.0 Wave-9 suite (warningAsError=true)
+        run: |
+          lake build Wave9Suite
+          lake build Challenge
+          lake build Solution
+          lake build VerifyAxioms
+
+      - name: Independent Lean kernel re-check (leanchecker --fresh)
+        run: |
+          lake env leanchecker --fresh Wave9Suite
+          lake env leanchecker --fresh Solution
+
+      - name: Audit axioms & verify README parity
+        run: |
+          lake env lean VerifyAxioms.lean
+          python3 scripts/check_readme_axioms.py
+
+      - name: Run zero-float exact Python oracle + live kernel tamper tests
+        run: |
+          python3 scripts/verify_wave9_suite.py --tamper-test
+
+      - name: Verify cryptographic SHA-256 manifest
+        run: |
+          sha256sum --strict -c CHECKSUMS.sha256

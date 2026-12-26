@@ -1,0 +1,25 @@
+cff-version: 1.2.0
+message: "If you use this Lean 4 formalization, oracle, or monograph, please cite it as below."
+title: "Universal All-k D-Flow Duality, Sharp Erdos #160 Rainbow Transfers, Signed-Carry Parity Firewalls, Pure-Kernel r_5(F_7^2) = 22, and Quantitative Erdos #3 Bridges in Zero-Mathlib Lean 4"
+type: software
+version: "1.0.0"
+date-released: "2026-12-26"
+license: "Apache-2.0"
+repository-code: "https://github.com/0thernes/erdos-142-dflow-rainbow160-carry-caps-ag2-and-erdos3"
+url: "https://github.com/0thernes/erdos-142-dflow-rainbow160-carry-caps-ag2-and-erdos3"
+authors:
+  - family-names: "Donahue"
+    given-names: "Alexander Stephen"
+    orcid: "https://orcid.org/0009-0006-8168-9648"
+    affiliation: "Independent Researcher, Spokane, Washington, USA"
+    email: "0_0@0thernes.art"
+keywords:
+  - "Erdos Problem 142"
+  - "Erdos Problem 3"
+  - "Erdos Problem 160"
+  - "D-Flow Duality"
+  - "Karp Potential Duality"
+  - "Affine Geometry AG(2,7)"
+  - "Signed Carry Transducers"
+  - "Lean 4"
+  - "Formal Verification"
